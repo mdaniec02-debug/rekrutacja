@@ -1,0 +1,48 @@
+resources:
+  jobs:
+    recruitmenttask_pipeline:
+      name: recruitmenttask_pipeline
+      tasks:
+        - task_key: get_revenues_raw
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/revenues_per_day_load
+            source: WORKSPACE
+        - task_key: revenues_clean
+          depends_on:
+            - task_key: get_revenues_raw
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/revenues_cleaned
+            source: WORKSPACE
+        - task_key: create_tbl_distributors
+          depends_on:
+            - task_key: revenues_clean
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/distributors
+            source: WORKSPACE
+        - task_key: get_movies_raw
+          depends_on:
+            - task_key: revenues_clean
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/obdb_api_data_load
+            source: WORKSPACE
+        - task_key: movies_clean
+          depends_on:
+            - task_key: get_movies_raw
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/movies_cleaned
+            source: WORKSPACE
+        - task_key: create_tbl_movie_actors
+          depends_on:
+            - task_key: movies_clean
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/movie_actors
+            source: WORKSPACE
+        - task_key: create_tbl_movie_genres
+          depends_on:
+            - task_key: movies_clean
+          notebook_task:
+            notebook_path: /Workspace/Users/mdaniec02@gmail.com/recruitment_project/movie_genres
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
